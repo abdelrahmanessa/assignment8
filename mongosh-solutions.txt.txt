@@ -1,0 +1,243 @@
+1- 1. Create an explicit collection named “books” with a validation rule to ensure that each
+document has a non-empty “title” field. (0.5 Grade)
+
+assignment8> db.createCollection("books", {
+|   validator: {
+|     $jsonSchema: {
+|       bsonType: "object",
+|       required: ["title"],
+|       properties: {
+|         title: {
+|           bsonType: "string",
+|           minLength: 1
+|         }
+|       }
+|     }
+|   }
+| })
+{ ok: 1 }
+________________________________________________________________________________________
+2-Create an implicit collection by inserting data directly into a new collection named
+“authors”. (0.5 Grade)
+
+assignment8> db.authors.insertOne({name:"Author1",nationality:"british"})
+_______________________________________________________________________________________
+3-3. Create a capped collection named “logs” with a size limit of 1MB. (0.5 Grade)
+• URL: POST /collection/logs/capped 
+
+ assignment8> db.createCollection('logs',{capped:true,size:1024*1024})
+{ ok: 1 }
+______________________________________________________________________
+
+4-4. Create an index on the books collection for the title field. (0.5 Grade)
+
+assignment8> db.books.createIndex({ title: 1 })
+title_1
+____________________________________________________________________________________
+
+5- 5. Insert one document into the books collection. (0.5 Grade)
+assignment8> db.books.insertOne({title:"book1",author:"ali",years:1997,genres:["fantasy","adventure"]})
+|
+{
+  acknowledged: true,
+  insertedId: ObjectId('69f3492b4ccd463a293682d2')
+}
+___________________________________________________________________________________________
+
+
+6- Insert multiple documents into the books collection with at least three records. (0.5 Grade)
+assignment8>db.books.insertMany([{title:"future",author:"george orwell",years:2020,genres:["science","fiction"]},{title:"to kill a mockingbird",author:"harber lee",years:1960,genres:["classic","fiction"]},{title:"brave new world",author:"aldous huxley",years:2006,genres:["dystopian","science fiction"]}])
+{
+  acknowledged: true,
+  insertedIds: {
+    '0': ObjectId('69f34b0ce9ad108b46f01c05'),
+    '1': ObjectId('69f34b0ce9ad108b46f01c06'),
+    '2': ObjectId('69f34b0ce9ad108b46f01c07')
+  }
+}
+____________________________________________________________________________________________________________________________
+7. Insert a new log into the logs collection. (0.5 Grade)
+
+assignment8> db.logs.insertOne({action:"borrowed"})
+{
+  acknowledged: true,
+  insertedId: ObjectId('69f34be94ccd463a293682d3')
+}
+________________________________________________________________
+8. Update the book with title “Future” change the year to be 2022. (0.5 Grade)
+هنا مفيش اصلا قيمه لعنوان بتساوي فيوتشر 
+بس عملت كدا علشان ينشأ هو واحد لو مش موجود 
+assignment8>db.books.findOneAndUpdate(
+  { title: "Future" },
+  { $set: { year: 2022 } },
+  { upsert: true }
+)
+{
+  _id: ObjectId('69f34e0ae2de4a3473aa825d'),
+  title: 'Future',
+  year: 2022
+}
+___________________________________________________________________________
+9-Find a Book with title “Brave New World”. (0.5 Grade)
+
+assignment8> db.books.findOne({title:"brave new world"})
+{
+  _id: ObjectId('69f34b0ce9ad108b46f01c07'),
+  title: 'brave new world',
+  author: 'aldous huxley',
+  years: 2006,
+  genres: [ 'dystopian', 'science fiction' ]
+}
+_______________________________________________________________
+10. Find all books published between 1990 and 2010. (0.5 Grade)
+• URL: GET /books/year => /books/year?from=1990&to=2010
+
+assignment8> db.books.find({years:{$gte:1990,$lte:2010}})
+[
+  {
+    _id: ObjectId('69f3492b4ccd463a293682d2'),
+    title: 'book1',
+    author: 'ali',
+    years: 1997,
+    genres: [ 'fantasy', 'adventure' ]
+  },
+  {
+    _id: ObjectId('69f34b0ce9ad108b46f01c07'),
+    title: 'brave new world',
+    author: 'aldous huxley',
+    years: 2006,
+    genres: [ 'dystopian', 'science fiction' ]
+  }
+]
+assignment8>
+_______________________________________________________________________
+11. Find books where the genre includes "Science Fiction".(0.5 Grade)
+
+assignment8> db.books.find({genres:{$in:['science fiction']}})
+
+
+
+
+______________________________________________________________________________
+12. Skip the first two books, limit the results to the next three, sorted by year in descending
+order. (0.5 Grade)
+
+assignment8> db.books.find()
+|   .sort({ year: -1 })
+|   .skip(2)
+|   .limit(3)
+[
+  {
+    _id: ObjectId('69f34b0ce9ad108b46f01c07'),
+    title: 'brave new world',
+    author: 'aldous huxley',
+    years: 2006,
+    genres: [ 'dystopian', 'science fiction' ]
+  },
+  {
+    _id: ObjectId('69f3492b4ccd463a293682d2'),
+    title: 'book1',
+    author: 'ali',
+    years: 1997,
+    genres: [ 'fantasy', 'adventure' ]
+  },
+  {
+    _id: ObjectId('69f348fbe9ad108b46f01c04'),
+    title: 'book1',
+    author: 'ali',
+    years: 1997,
+    genres: [ 'fantasy', 'adventure' ]
+  }
+]
+________________________________________________________
+13-13. Find books where the year field stored as an integer. (0.5 Grade)
+
+assignment8> db.books.find({years:{$type:"int"}})
+__________________________________________________________________________________________
+14-  14. Find all books where the genres field does not include any of the genres "Horror" or
+"Science Fiction". (0.5 Grade)
+assignment8> db.books.find({genres:{$nin:['Horrer','science fiction']}})
+_________________________________________________________________________________________
+-15. Delete all books published before 2000. (0.5 Grade)
+
+assignment8> db.books.deleteMany({years:{$lt:2000}})
+{ acknowledged: true, deletedCount: 3 
+_________________________________________________________________________________________
+16 - Using aggregation Functions, Filter books published after 2000 and sort them by year
+descending. (0.5 Grade)
+
+
+assignment8> db.books.aggregate([{ $match:{years:{$gt:2000}}},{$sort:{years:-1}}])
+[
+  {
+    _id: ObjectId('69f34b0ce9ad108b46f01c05'),
+    title: 'future',
+    author: 'george orwell',
+    years: 2020,
+    genres: [ 'science', 'fiction' ]
+  },
+  {
+    _id: ObjectId('69f34b0ce9ad108b46f01c07'),
+    title: 'brave new world',
+    author: 'aldous huxley',
+    years: 2006,
+    genres: [ 'dystopian', 'science fiction' ]
+  }
+____________________________________________________________________________________________
+
+17-17. Using aggregation functions, Find all books published after the year 2000. For each
+matching book, show only the title, author, and year fields. (0.5
+assignment8> db.books.aggregate([
+|   {
+|     $match: {
+|       years: { $gt: 2000 }
+|     }
+|   },
+|   {
+|     $project: {
+|       _id: 0,
+|       title: 1,
+|       author: 1,
+|       years: 1
+|     }
+|   }
+| ])
+[
+  { title: 'future', author: 'george orwell', years: 2020 },
+  { title: 'brave new world', author: 'aldous huxley', years: 2006 }
+]
+]
+________________________________________________________________________________________________
+18
+Using aggregation functions,break an array of genres into separate documents. (0.5 Grade)
+
+db.books.aggregate([
+  { $unwind: "$genres" },
+  {
+    $project: {
+      _id: 0,
+      title: 1,
+      genres: 1
+    }
+  }
+])
+________________________________________________________________________________________
+19
+
+حاولت احله كذا مره وسرشت عليه بستخدام$lookup بس معرفتش اربطهم ببعض س 
+
+db.logs.aggregate([
+  {
+    $unwind: "$book_details"
+  },
+  {
+    $project: {
+      _id: 0,
+      action: 1,
+      title: "$book_details.title",
+      authors: "$book_details.author",
+      years: "$book_details.year"
+    }
+  }
+])
+_____________________________________________________________________________________
